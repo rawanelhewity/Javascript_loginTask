@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>products</title>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        let products = [
+          {
+            title: "Bread Basket",
+            description: "Freshly baked bread with butter.",
+            price: "15$",
+            image: "imgs/Belgian.jpg",
+          },
+          {
+            title: "Belgian Waffles",
+            description: "Crispy waffles with syrup.",
+            price: "7.5$",
+            image: "imgs/Belgian.jpg",
+          },
+          {
+            title: "Scrambled Eggs",
+            description: "Eggs with veggies and spices.",
+            price: "10$",
+            image: "imgs/Belgian.jpg",
+          },
+          {
+            title: "Bread Basket",
+            description: "Freshly baked bread with butter.",
+            price: "15$",
+            image: "imgs/Belgian.jpg",
+          },
+          {
+            title: "Belgian Waffles",
+            description: "Crispy waffles with syrup.",
+            price: "7.5$",
+            image: "imgs/Belgian.jpg",
+          },
+          {
+            title: "Scrambled Eggs",
+            description: "Eggs with veggies and spices.",
+            price: "10$",
+            image: "imgs/Belgian.jpg",
+          },
+        ];
+
+        let productsContainer = document.getElementById("products");
+        let searchBox = document.getElementById("searchBox");
+
+        // card
+        function createCard(product) {
+          let card = document.createElement("div");
+          card.style.cssText = `
+  display: inline-block;
+  border:1px solid gray;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px;
+  width: 250px;
+  text-align: center;
+  `;
+
+          let img = document.createElement("img");
+          img.src = product.image;
+          img.style.width = "80%";
+          img.style.borderRadius = "50%";
+
+          let title = document.createElement("h3");
+          title.textContent = product.title;
+
+          let desc = document.createElement("p");
+          desc.textContent = product.description;
+          desc.style.fontSize = "14px";
+          desc.style.color = "#555";
+
+          let price = document.createElement("p");
+          price.textContent = product.price;
+          price.style.fontWeight = "bold";
+
+          let btn = document.createElement("button");
+          btn.textContent = "Buy";
+          btn.style.cssText = `
+  padding: 5px 20px;
+  background-color: #4c66afff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  `;
+          // cart functionality
+          btn.addEventListener("click", function () {
+            addToCart(product.title, parseFloat(product.price));
+          });
+
+          card.appendChild(img);
+          card.appendChild(title);
+          card.appendChild(desc);
+          card.appendChild(price);
+          card.appendChild(btn);
+          return card;
+        }
+
+        function displayProducts(list) {
+          productsContainer.innerHTML = "";
+          list.forEach((p) => {
+            productsContainer.appendChild(createCard(p));
+          });
+        }
+
+        displayProducts(products);
+
+        // filtration
+        searchBox.addEventListener("input", function () {
+          const keyword = this.value.toLowerCase();
+          const filtered = products.filter(
+            (p) =>
+              p.title.toLowerCase().includes(keyword) ||
+              p.description.toLowerCase().includes(keyword)
+          );
+          displayProducts(filtered);
+        });
+
+        // cart
+
+        let cart = {};
+        let cartEl = document.getElementById("cart");
+        let cartDetails = document.getElementById("cart-details");
+        let cartCountEl = document.getElementById("cart-count");
+
+        function addToCart(name, price) {
+          if (cart[name]) {
+            cart[name].quantity += 1;
+          } else {
+            cart[name] = { price: price, quantity: 1 };
+          }
+          updateCartCount();
+        }
+
+        function updateCartCount() {
+          let total = Object.values(cart).reduce(
+            (sum, item) => sum + item.quantity,
+            0
+          );
+          cartCountEl.textContent = total;
+        }
+
+        function showCart() {
+          cartDetails.innerHTML = "Cart Details:<br>";
+
+          if (Object.keys(cart).length === 0) {
+            cartDetails.innerHTML += "Cart is empty";
+          } else {
+            let totalPrice = 0;
+            for (let item in cart) {
+              let product = cart[item];
+              let itemTotal = product.price * product.quantity;
+              totalPrice += itemTotal;
+
+              cartDetails.innerHTML += `${product.quantity} - ${item} -   ${itemTotal} EGP<br>`;
+            }
+
+            cartDetails.innerHTML += `<br><strong>Total: ${totalPrice} EGP</strong>`;
+          }
+          cartDetails.style.display = "block";
+          cartDetails.style.background = "gray";
+          cartDetails.style.color = "#fff";
+          cartDetails.style.padding = "10px 20px";
+          cartDetails.style.margin = "20px";
+        }
+
+        cartEl.onclick = function () {
+          if (cartDetails.style.display === "block") {
+            cartDetails.style.display = "none";
+          } else {
+            showCart();
+            cartDetails.style.display = "block";
+          }
+        };
+      });
+    </script>
+  </head>
+  <body>
+    <div class="container" style="width: 80%; margin: 10px auto">
+      <h2 id="cart" style="cursor: pointer">
+        cart (<span id="cart-count">0</span>)
+      </h2>
+      <div id="cart-details" style="display: none"></div>
+      <input
+        type="text"
+        id="searchBox"
+        placeholder="Search product..."
+        style="padding: 5px 10px; font-size: 16px"
+      />
+      <div id="products"></div>
+    </div>
+  </body>
+</html>
